@@ -1,42 +1,44 @@
 # AI Agent Orchestration — Oscar's Showcase
 
-I was spending hours every week doing the same loop manually: research, fact-check, draft, edit, post. So I built a squad of agents to do it instead. What I didn't expect was that the hardest part wouldn't be the agents — it would be designing how a single human stays on top of a parallel system running around the clock.
+I was doing the same loop manually every week: research, fact-check, draft, edit, post. On my phone, mostly. Copying text between apps, losing context, forgetting where I'd saved things.
 
-This repo documents what I built, what broke, and what I learned from both.
+So I built a squad of agents to handle it. What I didn't expect: the hardest part wasn't the agents. It was designing how one human stays on top of a parallel system running around the clock.
 
 ---
 
 ## The System
 
-The squad runs on a Mac Mini in my homelab. Dwight researches. Sheldon fact-checks. Rory drafts. Peggy orchestrates. Harvey plans. Ross handles engineering. They work in sequence through a pipeline: research → QA → content → humanizer → publish. The humanizer strips 23 known AI writing patterns so output sounds like a person wrote it, not a language model.
+The squad runs on a Mac Mini in my homelab. Dwight researches. Sheldon fact-checks. Rory drafts. Peggy orchestrates. Harvey plans. Ross handles engineering. They work in sequence: research → QA → content → humanizer → publish. The humanizer strips 23 known AI writing patterns so output sounds like a person wrote it.
 
-The published output so far is a [LinkedIn post about a Padel booking bot](/.openclaw/workspace/intel/content/drafts/linkedin-padel-ai-post.md) — the system generated it, I reviewed it, it went live. One piece published. The pipeline worked end-to-end.
-
----
-
-## The Technical Spine
-
-The model story is where it gets honest. I started with Gemini Pro 2.5, pivoted due to cost. Moved to MiniMax 2.5, then swapped to 2.1 — because 2.1 had *better tool usage* than 2.5, despite being the lower tier. Benchmarks don't measure whether a model actually reaches for its tools. Tool usage is the task that matters in an agentic system.
-
-MiniMax 2.7 is now unified across everything. Total AI spend: £9/month. That budget constraint forced every architectural decision. I can't afford to be sloppy with context — every inference call has to earn its tokens.
+One published output so far: a [LinkedIn post about a Padel booking bot](/.openclaw/workspace/intel/content/drafts/linkedin-padel-ai-post.md) — the system generated it, I reviewed it, it went live.
 
 ---
 
-## What I Learned the Hard Way
+## The Model Story
 
-Multi-agent coordination required explicit handoff protocols. The naive approach — agents pass work through conversation — bleeds context and breaks at handoffs. The fix was simple: don't hand off conversation; hand off artifacts. Define what gets produced at each stage. Track state in the coordination layer.
+I started with Gemini Pro 2.5, pivoted due to cost. Moved to MiniMax 2.5, then swapped to 2.1 — because 2.1 had *better tool usage* than 2.5, despite being the lower tier. Benchmarks don't measure whether a model actually reaches for its tools. Tool usage is the job.
 
-The model that was "worse" outperformed. MiniMax 2.1 beat 2.5 on tool usage, which is the job. I had to discover this empirically. Tool aversion — a model choosing to guess instead of using a tool — is a different problem than hallucination, and you solve it differently.
+MiniMax 2.7 is now unified across everything. Total AI spend: £9/month. That budget constraint forced every architectural decision. Every inference call has to earn its tokens.
 
-Browser automation hits a wall on JavaScript-heavy pages. Dropdowns that require clicks, confirmation dialogs mid-flow, slow page loads — the autonomous pipeline breaks. This is a real gap that hasn't been cleanly solved yet.
+---
 
-Web search fabricates facts. Dwight would return green fee numbers that were confident and cited — and completely wrong. The rule: no source URL, no claim. Web search is useful for discovery; it's not a fact database.
+## What Broke
+
+**Handoffs.** The naive approach — agents pass work through conversation — bleeds context and breaks constantly. The fix was simple: don't hand off conversation; hand off artifacts. Define what gets produced at each stage. Track state in the coordination layer.
+
+**The "worse" model won.** MiniMax 2.1 beat 2.5 on tool usage. I had to discover this empirically. Tool aversion — a model choosing to guess instead of using a tool — is a different problem than hallucination.
+
+**Browser automation hits a wall.** Pages with clickable dropdowns, confirmation dialogs mid-flow — the autonomous pipeline breaks. Haven't solved this yet.
+
+**Web search makes stuff up.** Dwight would return green fee numbers that were confident and cited — and completely wrong. No source URL, no claim. Web search is useful for discovery; it's not a fact database.
 
 ---
 
 ## The Coordination Layer
 
-The meta insight: the system isn't just "agents do things." It's "I designed how a human interfaces with a squad." Mission Control lets me talk to one agent without spinning up the full orchestration session — cheaper inference for quick questions. Telegram delivery means I can review output on mobile without checking constantly. Linked deliverables let me read at a desk without scrolling chat history. The delivery mechanism matches my context, not the agents'.
+The meta insight: the system isn't just "agents do things." It's "I designed how a human interfaces with a squad."
+
+Mission Control lets me talk to one agent without spinning up the full orchestration session — cheaper inference for quick questions. Telegram delivery means I can review output on mobile without checking constantly. Linked deliverables let me read at a desk without scrolling chat history. The delivery mechanism matches my context, not the agents'.
 
 Research lives in a separate Telegram thread that's been running for over two months. When I'm on the move, I get push. At my desk, I read the doc. That's the AI PM role — system designer for the interface between multi-agent infrastructure and one human attention span.
 
