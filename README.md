@@ -44,11 +44,5 @@ Research lives in a separate Telegram thread that's been running for over two mo
 
 ---
 
-## More Detail
-
 - [What I Built](/WHAT_I_BUILT.md) — the system, the coordination layer, the inference optimization
 - [Challenges](/CHALLENGES.md) — specific failures, root causes, and fixes
-
-## About Me
-
-I'm Oscar. I've been building AI agent workflows for the past few months, treating it as both a proof-of-concept and a genuine productivity system. I'm interested in multi-agent orchestration, making AI output sound human, and the gap between demo and production in AI systems. This repo is part of a portfolio demonstrating that I understand the hard parts.
